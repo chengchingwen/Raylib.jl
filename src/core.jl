@@ -43,7 +43,7 @@ struct RayFileData
     data::Vector{UInt8}
 
     function RayFileData(filename::AbstractString)
-        bytes = Ref{Cuint}(0)
+        bytes = Ref{Cint}(0)
         dptr = LoadFileData(filename, bytes)
         fdata = Base.unsafe_wrap(Vector{UInt8}, dptr, bytes[])
         finalizer(fdata) do x
