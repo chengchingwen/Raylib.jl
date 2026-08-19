@@ -10,7 +10,7 @@ import ..Raylib: RayColor, RayVector2, RayVector3, RayVector4, RayQuaternion,
 
 map(
     f->include_dependency(joinpath(@__DIR__, "../../api_reference/", f)),
-    ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml", "physac_api.xml")
+    ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml")
 )
 
 include("./enum.jl")
@@ -175,11 +175,6 @@ let
             "Vector4"            => (:RayVector4, :(StaticVector{4})),
             "Quaternion"         => (:RayVector4, :(StaticVector{4})),
             "GuiStyleProp"       => :RayGuiStyleProp,
-            "PhysicsShapeType"   => :PhysicsShapeType,
-            "PhysicsVertexData"  => :RayPhysicsVertexData,
-            "PhysicsShape"       => :RayPhysicsShape,
-            "PhysicsBodyData"    => :RayPhysicsBodyData,
-            "PhysicsBody"        => :(Ptr{RayPhysicsBodyData}),
         )
 
         maybe(f, x) = f(x)
@@ -403,8 +398,7 @@ let
 
     apis = map(
         f->joinpath(@__DIR__, "../../api_reference/", f),
-        ("raylib_api.xml", "raygui_api.xml",
-         "raymath_api.xml", "physac_api.xml")
+        ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml")
     )
 
     xmls = Dict(
@@ -423,7 +417,7 @@ let
 
         gen(gen_struct, lib, :Struct, defs, s->Symbol("Ray$s"), 2)
 
-        if lib == "raylib" || lib == "physac"
+        if lib == "raylib"
             gen(gen_func, lib, :Function, defs)
         else
             gen(Base.Fix2(gen_func, false), lib, :Function, defs)
