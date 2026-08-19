@@ -40,6 +40,5 @@ function main()
         Raylib.EndDrawing()
     end
 
-    Raylib.ClearDroppedFiles()
     Raylib.CloseWindow()
 end

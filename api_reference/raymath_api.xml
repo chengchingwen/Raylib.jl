@@ -1,37 +1,77 @@
 <?xml version="1.0" encoding="Windows-1252" ?>
 <raylibAPI>
+    <Defines count="21">
+        <Define name="RAYMATH_H" type="GUARD" value="" desc="" />
+        <Define name="RMAPI" type="UNKNOWN" value="__declspec(dllexport) extern inline" desc="Building raylib as a Win32 shared library (.dll)" />
+        <Define name="PI" type="FLOAT" value="3.14159265358979323846" desc="" />
+        <Define name="EPSILON" type="FLOAT" value="0.000001" desc="" />
+        <Define name="DEG2RAD" type="FLOAT_MATH" value="(PI/180.0f)" desc="" />
+        <Define name="RAD2DEG" type="FLOAT_MATH" value="(180.0f/PI)" desc="" />
+        <Define name="MatrixToFloat(mat)" type="MACRO" value="(MatrixToFloatV(mat).v)" desc="" />
+        <Define name="Vector3ToFloat(vec)" type="MACRO" value="(Vector3ToFloatV(vec).v)" desc="" />
+        <Define name="RL_VECTOR2_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RL_VECTOR3_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RL_VECTOR4_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RL_QUATERNION_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RL_MATRIX_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RL_FLOAT3_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RL_FLOAT16_TYPE" type="GUARD" value="" desc="" />
+        <Define name="RAYMATH_SSE42_ENABLED" type="GUARD" value="" desc="" />
+        <Define name="RAYMATH_SSE41_ENABLED" type="GUARD" value="" desc="" />
+        <Define name="RAYMATH_SSSE3_ENABLED" type="GUARD" value="" desc="" />
+        <Define name="RAYMATH_SSE3_ENABLED" type="GUARD" value="" desc="" />
+        <Define name="RAYMATH_SSE2_ENABLED" type="GUARD" value="" desc="" />
+        <Define name="RAYMATH_SSE_ENABLED" type="GUARD" value="" desc="" />
+    </Defines>
     <Structs count="6">
-        <Struct name="Vector2" fieldCount="2" desc="">
+        <Struct name="Vector2" fieldCount="2" desc="Vector2 type">
             <Field type="float" name="x" desc="" />
             <Field type="float" name="y" desc="" />
         </Struct>
-        <Struct name="Vector3" fieldCount="3" desc="">
+        <Struct name="Vector3" fieldCount="3" desc="Vector3 type">
             <Field type="float" name="x" desc="" />
             <Field type="float" name="y" desc="" />
             <Field type="float" name="z" desc="" />
         </Struct>
-        <Struct name="Vector4" fieldCount="4" desc="">
+        <Struct name="Vector4" fieldCount="4" desc="Vector4 type">
             <Field type="float" name="x" desc="" />
             <Field type="float" name="y" desc="" />
             <Field type="float" name="z" desc="" />
             <Field type="float" name="w" desc="" />
         </Struct>
-        <Struct name="Matrix" fieldCount="4" desc="">
-            <Field type="float" name="m0, m4, m8, m12" desc="Matrix first row (4 components)" />
-            <Field type="float" name="m1, m5, m9, m13" desc="Matrix second row (4 components)" />
-            <Field type="float" name="m2, m6, m10, m14" desc="Matrix third row (4 components)" />
-            <Field type="float" name="m3, m7, m11, m15" desc="Matrix fourth row (4 components)" />
+        <Struct name="Matrix" fieldCount="16" desc="Matrix type (OpenGL style 4x4 - right handed, column major)">
+            <Field type="float" name="m0" desc="Matrix first row (4 components)" />
+            <Field type="float" name="m4" desc="Matrix first row (4 components)" />
+            <Field type="float" name="m8" desc="Matrix first row (4 components)" />
+            <Field type="float" name="m12" desc="Matrix first row (4 components)" />
+            <Field type="float" name="m1" desc="Matrix second row (4 components)" />
+            <Field type="float" name="m5" desc="Matrix second row (4 components)" />
+            <Field type="float" name="m9" desc="Matrix second row (4 components)" />
+            <Field type="float" name="m13" desc="Matrix second row (4 components)" />
+            <Field type="float" name="m2" desc="Matrix third row (4 components)" />
+            <Field type="float" name="m6" desc="Matrix third row (4 components)" />
+            <Field type="float" name="m10" desc="Matrix third row (4 components)" />
+            <Field type="float" name="m14" desc="Matrix third row (4 components)" />
+            <Field type="float" name="m3" desc="Matrix fourth row (4 components)" />
+            <Field type="float" name="m7" desc="Matrix fourth row (4 components)" />
+            <Field type="float" name="m11" desc="Matrix fourth row (4 components)" />
+            <Field type="float" name="m15" desc="Matrix fourth row (4 components)" />
         </Struct>
         <Struct name="float3" fieldCount="1" desc="">
-            <Field type="float" name="v[3]" desc="" />
+            <Field type="float[3]" name="v" desc="" />
         </Struct>
         <Struct name="float16" fieldCount="1" desc="">
-            <Field type="float" name="v[16]" desc="" />
+            <Field type="float[16]" name="v" desc="" />
         </Struct>
     </Structs>
+    <Aliases count="1">
+        <Alias type="Quaternion" name="Vector4" desc="Quaternion type" />
+    </Aliases>
     <Enums count="0">
     </Enums>
-    <Functions count="96">
+    <Callbacks count="0">
+    </Callbacks>
+    <Functions count="146">
         <Function name="Clamp" retType="float" paramCount="3" desc="">
             <Param type="float" name="value" desc="" />
             <Param type="float" name="min" desc="" />
@@ -53,6 +93,15 @@
             <Param type="float" name="inputEnd" desc="" />
             <Param type="float" name="outputStart" desc="" />
             <Param type="float" name="outputEnd" desc="" />
+        </Function>
+        <Function name="Wrap" retType="float" paramCount="3" desc="">
+            <Param type="float" name="value" desc="" />
+            <Param type="float" name="min" desc="" />
+            <Param type="float" name="max" desc="" />
+        </Function>
+        <Function name="FloatEquals" retType="int" paramCount="2" desc="">
+            <Param type="float" name="x" desc="" />
+            <Param type="float" name="y" desc="" />
         </Function>
         <Function name="Vector2Zero" retType="Vector2" paramCount="0" desc="">
         </Function>
@@ -84,13 +133,25 @@
             <Param type="Vector2" name="v1" desc="" />
             <Param type="Vector2" name="v2" desc="" />
         </Function>
+        <Function name="Vector2CrossProduct" retType="float" paramCount="2" desc="">
+            <Param type="Vector2" name="v1" desc="" />
+            <Param type="Vector2" name="v2" desc="" />
+        </Function>
         <Function name="Vector2Distance" retType="float" paramCount="2" desc="">
+            <Param type="Vector2" name="v1" desc="" />
+            <Param type="Vector2" name="v2" desc="" />
+        </Function>
+        <Function name="Vector2DistanceSqr" retType="float" paramCount="2" desc="">
             <Param type="Vector2" name="v1" desc="" />
             <Param type="Vector2" name="v2" desc="" />
         </Function>
         <Function name="Vector2Angle" retType="float" paramCount="2" desc="">
             <Param type="Vector2" name="v1" desc="" />
             <Param type="Vector2" name="v2" desc="" />
+        </Function>
+        <Function name="Vector2LineAngle" retType="float" paramCount="2" desc="">
+            <Param type="Vector2" name="start" desc="" />
+            <Param type="Vector2" name="end" desc="" />
         </Function>
         <Function name="Vector2Scale" retType="Vector2" paramCount="2" desc="">
             <Param type="Vector2" name="v" desc="" />
@@ -110,6 +171,10 @@
         <Function name="Vector2Normalize" retType="Vector2" paramCount="1" desc="">
             <Param type="Vector2" name="v" desc="" />
         </Function>
+        <Function name="Vector2Transform" retType="Vector2" paramCount="2" desc="">
+            <Param type="Vector2" name="v" desc="" />
+            <Param type="Matrix" name="mat" desc="" />
+        </Function>
         <Function name="Vector2Lerp" retType="Vector2" paramCount="3" desc="">
             <Param type="Vector2" name="v1" desc="" />
             <Param type="Vector2" name="v2" desc="" />
@@ -119,6 +184,14 @@
             <Param type="Vector2" name="v" desc="" />
             <Param type="Vector2" name="normal" desc="" />
         </Function>
+        <Function name="Vector2Min" retType="Vector2" paramCount="2" desc="">
+            <Param type="Vector2" name="v1" desc="" />
+            <Param type="Vector2" name="v2" desc="" />
+        </Function>
+        <Function name="Vector2Max" retType="Vector2" paramCount="2" desc="">
+            <Param type="Vector2" name="v1" desc="" />
+            <Param type="Vector2" name="v2" desc="" />
+        </Function>
         <Function name="Vector2Rotate" retType="Vector2" paramCount="2" desc="">
             <Param type="Vector2" name="v" desc="" />
             <Param type="float" name="angle" desc="" />
@@ -127,6 +200,28 @@
             <Param type="Vector2" name="v" desc="" />
             <Param type="Vector2" name="target" desc="" />
             <Param type="float" name="maxDistance" desc="" />
+        </Function>
+        <Function name="Vector2Invert" retType="Vector2" paramCount="1" desc="">
+            <Param type="Vector2" name="v" desc="" />
+        </Function>
+        <Function name="Vector2Clamp" retType="Vector2" paramCount="3" desc="">
+            <Param type="Vector2" name="v" desc="" />
+            <Param type="Vector2" name="min" desc="" />
+            <Param type="Vector2" name="max" desc="" />
+        </Function>
+        <Function name="Vector2ClampValue" retType="Vector2" paramCount="3" desc="">
+            <Param type="Vector2" name="v" desc="" />
+            <Param type="float" name="min" desc="" />
+            <Param type="float" name="max" desc="" />
+        </Function>
+        <Function name="Vector2Equals" retType="int" paramCount="2" desc="">
+            <Param type="Vector2" name="p" desc="" />
+            <Param type="Vector2" name="q" desc="" />
+        </Function>
+        <Function name="Vector2Refract" retType="Vector2" paramCount="3" desc="">
+            <Param type="Vector2" name="v" desc="" />
+            <Param type="Vector2" name="n" desc="" />
+            <Param type="float" name="r" desc="" />
         </Function>
         <Function name="Vector3Zero" retType="Vector3" paramCount="0" desc="">
         </Function>
@@ -177,7 +272,11 @@
             <Param type="Vector3" name="v1" desc="" />
             <Param type="Vector3" name="v2" desc="" />
         </Function>
-        <Function name="Vector3Angle" retType="Vector2" paramCount="2" desc="">
+        <Function name="Vector3DistanceSqr" retType="float" paramCount="2" desc="">
+            <Param type="Vector3" name="v1" desc="" />
+            <Param type="Vector3" name="v2" desc="" />
+        </Function>
+        <Function name="Vector3Angle" retType="float" paramCount="2" desc="">
             <Param type="Vector3" name="v1" desc="" />
             <Param type="Vector3" name="v2" desc="" />
         </Function>
@@ -191,6 +290,14 @@
         <Function name="Vector3Normalize" retType="Vector3" paramCount="1" desc="">
             <Param type="Vector3" name="v" desc="" />
         </Function>
+        <Function name="Vector3Project" retType="Vector3" paramCount="2" desc="">
+            <Param type="Vector3" name="v1" desc="" />
+            <Param type="Vector3" name="v2" desc="" />
+        </Function>
+        <Function name="Vector3Reject" retType="Vector3" paramCount="2" desc="">
+            <Param type="Vector3" name="v1" desc="" />
+            <Param type="Vector3" name="v2" desc="" />
+        </Function>
         <Function name="Vector3OrthoNormalize" retType="void" paramCount="2" desc="">
             <Param type="Vector3 *" name="v1" desc="" />
             <Param type="Vector3 *" name="v2" desc="" />
@@ -203,9 +310,26 @@
             <Param type="Vector3" name="v" desc="" />
             <Param type="Quaternion" name="q" desc="" />
         </Function>
+        <Function name="Vector3RotateByAxisAngle" retType="Vector3" paramCount="3" desc="">
+            <Param type="Vector3" name="v" desc="" />
+            <Param type="Vector3" name="axis" desc="" />
+            <Param type="float" name="angle" desc="" />
+        </Function>
+        <Function name="Vector3MoveTowards" retType="Vector3" paramCount="3" desc="">
+            <Param type="Vector3" name="v" desc="" />
+            <Param type="Vector3" name="target" desc="" />
+            <Param type="float" name="maxDistance" desc="" />
+        </Function>
         <Function name="Vector3Lerp" retType="Vector3" paramCount="3" desc="">
             <Param type="Vector3" name="v1" desc="" />
             <Param type="Vector3" name="v2" desc="" />
+            <Param type="float" name="amount" desc="" />
+        </Function>
+        <Function name="Vector3CubicHermite" retType="Vector3" paramCount="5" desc="">
+            <Param type="Vector3" name="v1" desc="" />
+            <Param type="Vector3" name="tangent1" desc="" />
+            <Param type="Vector3" name="v2" desc="" />
+            <Param type="Vector3" name="tangent2" desc="" />
             <Param type="float" name="amount" desc="" />
         </Function>
         <Function name="Vector3Reflect" retType="Vector3" paramCount="2" desc="">
@@ -234,6 +358,109 @@
         <Function name="Vector3ToFloatV" retType="float3" paramCount="1" desc="">
             <Param type="Vector3" name="v" desc="" />
         </Function>
+        <Function name="Vector3Invert" retType="Vector3" paramCount="1" desc="">
+            <Param type="Vector3" name="v" desc="" />
+        </Function>
+        <Function name="Vector3Clamp" retType="Vector3" paramCount="3" desc="">
+            <Param type="Vector3" name="v" desc="" />
+            <Param type="Vector3" name="min" desc="" />
+            <Param type="Vector3" name="max" desc="" />
+        </Function>
+        <Function name="Vector3ClampValue" retType="Vector3" paramCount="3" desc="">
+            <Param type="Vector3" name="v" desc="" />
+            <Param type="float" name="min" desc="" />
+            <Param type="float" name="max" desc="" />
+        </Function>
+        <Function name="Vector3Equals" retType="int" paramCount="2" desc="">
+            <Param type="Vector3" name="p" desc="" />
+            <Param type="Vector3" name="q" desc="" />
+        </Function>
+        <Function name="Vector3Refract" retType="Vector3" paramCount="3" desc="">
+            <Param type="Vector3" name="v" desc="" />
+            <Param type="Vector3" name="n" desc="" />
+            <Param type="float" name="r" desc="" />
+        </Function>
+        <Function name="Vector4Zero" retType="Vector4" paramCount="0" desc="">
+        </Function>
+        <Function name="Vector4One" retType="Vector4" paramCount="0" desc="">
+        </Function>
+        <Function name="Vector4Add" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4AddValue" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v" desc="" />
+            <Param type="float" name="add" desc="" />
+        </Function>
+        <Function name="Vector4Subtract" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4SubtractValue" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v" desc="" />
+            <Param type="float" name="add" desc="" />
+        </Function>
+        <Function name="Vector4Length" retType="float" paramCount="1" desc="">
+            <Param type="Vector4" name="v" desc="" />
+        </Function>
+        <Function name="Vector4LengthSqr" retType="float" paramCount="1" desc="">
+            <Param type="Vector4" name="v" desc="" />
+        </Function>
+        <Function name="Vector4DotProduct" retType="float" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4Distance" retType="float" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4DistanceSqr" retType="float" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4Scale" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v" desc="" />
+            <Param type="float" name="scale" desc="" />
+        </Function>
+        <Function name="Vector4Multiply" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4Negate" retType="Vector4" paramCount="1" desc="">
+            <Param type="Vector4" name="v" desc="" />
+        </Function>
+        <Function name="Vector4Divide" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4Normalize" retType="Vector4" paramCount="1" desc="">
+            <Param type="Vector4" name="v" desc="" />
+        </Function>
+        <Function name="Vector4Min" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4Max" retType="Vector4" paramCount="2" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+        </Function>
+        <Function name="Vector4Lerp" retType="Vector4" paramCount="3" desc="">
+            <Param type="Vector4" name="v1" desc="" />
+            <Param type="Vector4" name="v2" desc="" />
+            <Param type="float" name="amount" desc="" />
+        </Function>
+        <Function name="Vector4MoveTowards" retType="Vector4" paramCount="3" desc="">
+            <Param type="Vector4" name="v" desc="" />
+            <Param type="Vector4" name="target" desc="" />
+            <Param type="float" name="maxDistance" desc="" />
+        </Function>
+        <Function name="Vector4Invert" retType="Vector4" paramCount="1" desc="">
+            <Param type="Vector4" name="v" desc="" />
+        </Function>
+        <Function name="Vector4Equals" retType="int" paramCount="2" desc="">
+            <Param type="Vector4" name="p" desc="" />
+            <Param type="Vector4" name="q" desc="" />
+        </Function>
         <Function name="MatrixDeterminant" retType="float" paramCount="1" desc="">
             <Param type="Matrix" name="mat" desc="" />
         </Function>
@@ -244,9 +471,6 @@
             <Param type="Matrix" name="mat" desc="" />
         </Function>
         <Function name="MatrixInvert" retType="Matrix" paramCount="1" desc="">
-            <Param type="Matrix" name="mat" desc="" />
-        </Function>
-        <Function name="MatrixNormalize" retType="Matrix" paramCount="1" desc="">
             <Param type="Matrix" name="mat" desc="" />
         </Function>
         <Function name="MatrixIdentity" retType="Matrix" paramCount="0" desc="">
@@ -262,6 +486,10 @@
         <Function name="MatrixMultiply" retType="Matrix" paramCount="2" desc="">
             <Param type="Matrix" name="left" desc="" />
             <Param type="Matrix" name="right" desc="" />
+        </Function>
+        <Function name="MatrixMultiplyValue" retType="Matrix" paramCount="2" desc="">
+            <Param type="Matrix" name="left" desc="" />
+            <Param type="float" name="value" desc="" />
         </Function>
         <Function name="MatrixTranslate" retType="Matrix" paramCount="3" desc="">
             <Param type="float" name="x" desc="" />
@@ -282,10 +510,10 @@
             <Param type="float" name="angle" desc="" />
         </Function>
         <Function name="MatrixRotateXYZ" retType="Matrix" paramCount="1" desc="">
-            <Param type="Vector3" name="ang" desc="" />
+            <Param type="Vector3" name="angle" desc="" />
         </Function>
         <Function name="MatrixRotateZYX" retType="Matrix" paramCount="1" desc="">
-            <Param type="Vector3" name="ang" desc="" />
+            <Param type="Vector3" name="angle" desc="" />
         </Function>
         <Function name="MatrixScale" retType="Matrix" paramCount="3" desc="">
             <Param type="float" name="x" desc="" />
@@ -297,22 +525,22 @@
             <Param type="double" name="right" desc="" />
             <Param type="double" name="bottom" desc="" />
             <Param type="double" name="top" desc="" />
-            <Param type="double" name="near" desc="" />
-            <Param type="double" name="far" desc="" />
+            <Param type="double" name="nearPlane" desc="" />
+            <Param type="double" name="farPlane" desc="" />
         </Function>
         <Function name="MatrixPerspective" retType="Matrix" paramCount="4" desc="">
-            <Param type="double" name="fovy" desc="" />
+            <Param type="double" name="fovY" desc="" />
             <Param type="double" name="aspect" desc="" />
-            <Param type="double" name="near" desc="" />
-            <Param type="double" name="far" desc="" />
+            <Param type="double" name="nearPlane" desc="" />
+            <Param type="double" name="farPlane" desc="" />
         </Function>
         <Function name="MatrixOrtho" retType="Matrix" paramCount="6" desc="">
             <Param type="double" name="left" desc="" />
             <Param type="double" name="right" desc="" />
             <Param type="double" name="bottom" desc="" />
             <Param type="double" name="top" desc="" />
-            <Param type="double" name="near" desc="" />
-            <Param type="double" name="far" desc="" />
+            <Param type="double" name="nearPlane" desc="" />
+            <Param type="double" name="farPlane" desc="" />
         </Function>
         <Function name="MatrixLookAt" retType="Matrix" paramCount="3" desc="">
             <Param type="Vector3" name="eye" desc="" />
@@ -376,6 +604,13 @@
             <Param type="Quaternion" name="q2" desc="" />
             <Param type="float" name="amount" desc="" />
         </Function>
+        <Function name="QuaternionCubicHermiteSpline" retType="Quaternion" paramCount="5" desc="">
+            <Param type="Quaternion" name="q1" desc="" />
+            <Param type="Quaternion" name="outTangent1" desc="" />
+            <Param type="Quaternion" name="q2" desc="" />
+            <Param type="Quaternion" name="inTangent2" desc="" />
+            <Param type="float" name="t" desc="" />
+        </Function>
         <Function name="QuaternionFromVector3ToVector3" retType="Quaternion" paramCount="2" desc="">
             <Param type="Vector3" name="from" desc="" />
             <Param type="Vector3" name="to" desc="" />
@@ -406,6 +641,21 @@
         <Function name="QuaternionTransform" retType="Quaternion" paramCount="2" desc="">
             <Param type="Quaternion" name="q" desc="" />
             <Param type="Matrix" name="mat" desc="" />
+        </Function>
+        <Function name="QuaternionEquals" retType="int" paramCount="2" desc="">
+            <Param type="Quaternion" name="p" desc="" />
+            <Param type="Quaternion" name="q" desc="" />
+        </Function>
+        <Function name="MatrixCompose" retType="Matrix" paramCount="3" desc="">
+            <Param type="Vector3" name="translation" desc="" />
+            <Param type="Quaternion" name="rotation" desc="" />
+            <Param type="Vector3" name="scale" desc="" />
+        </Function>
+        <Function name="MatrixDecompose" retType="void" paramCount="4" desc="">
+            <Param type="Matrix" name="mat" desc="" />
+            <Param type="Vector3 *" name="translation" desc="" />
+            <Param type="Quaternion *" name="rotation" desc="" />
+            <Param type="Vector3 *" name="scale" desc="" />
         </Function>
     </Functions>
 </raylibAPI>

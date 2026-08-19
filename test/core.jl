@@ -72,9 +72,12 @@ end
         Raylib.CAMERA_ORTHOGRAPHIC
     ])
 
-    Raylib.SetCameraMode(camera, Int(Raylib.CAMERA_FIRST_PERSON))
-    Raylib.UpdateCamera!(camera)
-    @test !test_camera(camera, [
+    # raylib 6.0's rcamera.h rewrite made UpdateCamera purely input-driven (IsKeyDown/
+    # GetMouseDelta/GetFrameTime), unlike <=4.x's unconditional per-call recompute from
+    # persisted static angle state. With no window/input backend (as here, headless),
+    # those all report false/zero, so FIRST_PERSON is now a real no-op.
+    Raylib.UpdateCamera!(camera, Raylib.CAMERA_FIRST_PERSON)
+    @test test_camera(camera, [
         Raylib.rayvector(0, 10, 10) + Raylib.rayvector(1, 2, 3),
         Raylib.rayvector(0, 0, 0) + Raylib.rayvector(3, 2, 1),
         Raylib.rayvector(0, 1, 0) + Raylib.rayvector(4, 5, 6),
@@ -82,8 +85,7 @@ end
         Raylib.CAMERA_ORTHOGRAPHIC
     ])
 
-    Raylib.SetCameraMode(camera, Int(Raylib.CAMERA_CUSTOM))
-    Raylib.UpdateCamera!(camera)
+    Raylib.UpdateCamera!(camera, Raylib.CAMERA_CUSTOM)
     camera.position = Raylib.rayvector(1, 2, 3)
     camera.target = Raylib.rayvector(3, 2, 1)
     camera.up = Raylib.rayvector(4, 5, 6)
@@ -97,8 +99,7 @@ end
         Raylib.CAMERA_ORTHOGRAPHIC
     ])
 
-    Raylib.SetCameraMode(camera, Int(Raylib.CAMERA_FIRST_PERSON))
-    camera = Raylib.UpdateCamera(camera)
+    camera = Raylib.UpdateCamera(camera, Raylib.CAMERA_FIRST_PERSON)
     @test !test_camera(camera, [
         Raylib.rayvector(1, 2, 3),
         Raylib.rayvector(3, 2, 1),

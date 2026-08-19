@@ -71,11 +71,14 @@ struct RayMesh
     colors::Ptr{Cuchar}          # Vertex colors (RGBA - 4 components per vertex) (shader-location = 3)
     indices::Ptr{Cuchar}         # Vertex indices (in case vertex data comes indexed)
 
-    # Animation vertex data
+    # Skin data for animation
+    boneCount::Cint              # Number of bones (MAX: 256 bones)
+    boneIndices::Ptr{Cuchar}     # Vertex bone indices, up to 4 bones influence by vertex (skinning)
+    boneWeights::Ptr{Cfloat}     # Vertex bone weight, up to 4 bones influence by vertex (skinning)
+
+    # Runtime animation vertex data (CPU skinning)
     animVertices::Ptr{Cfloat}    # Animated vertex positions (after bones transformations)
     animNormals::Ptr{Cfloat}     # Animated normals (after bones transformations)
-    boneIds::Ptr{Cuchar}         # Vertex bone ids, max 255 bone ids, up to 4 bones influence by vertex (skinning)
-    boneWeights::Ptr{Cfloat}     # Vertex bone weight, up to 4 bones influence by vertex (skinning)
 
     # OpenGL identifiers
     vaoId::Cuint                 # OpenGL Vertex Array Object id
@@ -105,9 +108,18 @@ struct RayTransform
     scale::RayVector3           # Scale
 end
 
+# ModelAnimPose, an array of Transform[]
+const RayModelAnimPose = Ptr{RayTransform}
+
 struct RayBoneInfo
     name::NTuple{32, Cchar}          # Bone name
     parent::Cint                     # Bone parent
+end
+
+struct RayModelSkeleton
+    boneCount::Cint                   # Number of bones
+    bones::Ptr{RayBoneInfo}           # Bones information (skeleton)
+    bindPose::RayModelAnimPose         # Bones base transformation (Transform[])
 end
 
 struct RayModel
@@ -120,17 +132,19 @@ struct RayModel
     meshMaterial::Ptr{Cint}           # Mesh material number
 
     # Animation data
-    boneCount::Cint                   # Number of bones
-    bones::Ptr{RayBoneInfo}           # Bones information (skeleton)
-    bindPose::Ptr{RayTransform}       # Bones base transformation (pose)
+    skeleton::RayModelSkeleton         # Skeleton for animation
+
+    # Runtime animation data (CPU/GPU skinning)
+    currentPose::RayModelAnimPose      # Current animation pose (Transform[])
+    boneMatrices::Ptr{RayMatrix}       # Bones animated transformation matrices
 end
 
 struct RayModelAnimation
-    boneCount::Cint                # Number of bones
-    frameCount::Cint               # Number of animation frames
-    bones::Ptr{RayBoneInfo}        # Bones information (skeleton)
-    # Transform **framePoses        # Poses array by frame
-    framePoses::Ptr{Ptr{RayTransform}}        # Poses array by frame
+    name::NTuple{32, Cchar}                    # Animation name
+
+    boneCount::Cint                            # Number of bones (per pose)
+    keyframeCount::Cint                        # Number of animation key frames
+    keyframePoses::Ptr{RayModelAnimPose}        # Animation sequence keyframe poses [keyframe][pose]
 end
 
 struct Ray
@@ -161,6 +175,8 @@ end
 struct RayAudioStream
     # rAudioBuffer *buffer;       // Pointer to internal data used by the audio system
     buffer::Ptr{Cvoid}
+    # rAudioProcessor *processor; // Pointer to internal data processor, useful for audio effects
+    processor::Ptr{Cvoid}
 
     sampleRate::Cuint    # Frequency (samples per second)
     sampleSize::Cuint    # Bit depth (bits per sample): 8, 16, 32 (24 not supported)
@@ -186,7 +202,6 @@ struct RayVrDeviceInfo
     vResolution::Cint                        # Vertical resolution in pixels
     hScreenSize::Cfloat                      # Horizontal size in meters
     vScreenSize::Cfloat                      # Vertical size in meters
-    vScreenCenter::Cfloat                    # Screen center in meters
     eyeToScreenDistance::Cfloat              # Distance between eye and display in meters
     lensSeparationDistance::Cfloat           # Lens separation distance in meters
     interpupillaryDistance::Cfloat           # IPD (distance between pupils) in meters
@@ -203,6 +218,23 @@ struct RayVrStereoConfig
     rightScreenCenter::NTuple{2, Cfloat}       # VR right screen center
     scale::NTuple{2, Cfloat}                   # VR distortion scale
     scaleIn::NTuple{2, Cfloat}                 # VR distortion scale in
+end
+
+struct RayFilePathList
+    count::Cuint                 # Filepaths entries count
+    paths::Ptr{Cstring}          # Filepaths entries
+end
+
+struct RayAutomationEvent
+    frame::Cuint                 # Event frame
+    type::Cuint                  # Event type (AutomationEventType)
+    params::NTuple{4, Cint}      # Event parameters (if required)
+end
+
+struct RayAutomationEventList
+    capacity::Cuint                       # Events max entries (MAX_AUTOMATION_EVENTS)
+    count::Cuint                          # Events entries count
+    events::Ptr{RayAutomationEvent}       # Events entries
 end
 
 struct RayGuiStyleProp
