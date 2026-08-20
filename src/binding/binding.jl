@@ -10,7 +10,7 @@ import ..Raylib: RayColor, RayVector2, RayVector3, RayVector4, RayQuaternion,
 
 map(
     f->include_dependency(joinpath(@__DIR__, "../../api_reference/", f)),
-    ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml")
+    ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml", "rlgl_api.xml")
 )
 
 include("./enum.jl")
@@ -31,17 +31,22 @@ let
 
         idx = 0
         push_c = false
+        in_string = false # tracks whether we're inside a quoted attribute value, so a
+        # literal '<'/'>' there (e.g. rlgl.h's "Update->Draw->Reset" in a desc="...") isn't
+        # mistaken for real tag structure - the comment above already says the intent was to
+        # avoid stacking </> in strings, but nothing previously enforced it for '<'/'>' itself.
         while !eof(io)
             idx += 1
             c = read(io, Char)
             push!(char_stream, c)
 
             if c == '"' # avoid stacking </> in string
+                in_string = !in_string
                 char_stream[last(stack)] == '"' ? pop!(stack) : push!(stack, idx)
-            elseif c == '<' # mark start position
+            elseif c == '<' && !in_string # mark start position
                 push_c = true
                 push!(stack, idx)
-            elseif c == '>'
+            elseif c == '>' && !in_string
                 push_c = false
                 pidx = pop!(stack)
                 content = String(@view(char_stream[pidx:idx]))
@@ -175,6 +180,9 @@ let
             "Vector4"            => (:RayVector4, :(StaticVector{4})),
             "Quaternion"         => (:RayVector4, :(StaticVector{4})),
             "GuiStyleProp"       => :RayGuiStyleProp,
+            "rlVertexBuffer"     => :RayrlVertexBuffer,
+            "rlDrawCall"         => :RayrlDrawCall,
+            "rlRenderBatch"      => :RayrlRenderBatch,
         )
 
         maybe(f, x) = f(x)
@@ -398,7 +406,7 @@ let
 
     apis = map(
         f->joinpath(@__DIR__, "../../api_reference/", f),
-        ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml")
+        ("raylib_api.xml", "raygui_api.xml", "raymath_api.xml", "rlgl_api.xml")
     )
 
     xmls = Dict(
@@ -417,7 +425,7 @@ let
 
         gen(gen_struct, lib, :Struct, defs, s->Symbol("Ray$s"), 2)
 
-        if lib == "raylib"
+        if lib == "raylib" || lib == "rlgl"
             gen(gen_func, lib, :Function, defs)
         else
             gen(Base.Fix2(gen_func, false), lib, :Function, defs)

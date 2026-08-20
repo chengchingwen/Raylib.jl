@@ -242,3 +242,33 @@ struct RayGuiStyleProp
     propertyId::Cushort
     propertyValue::Cint
 end
+
+struct RayrlVertexBuffer
+    elementCount::Cint             # Number of elements in the buffer (QUADS)
+
+    vertices::Ptr{Cfloat}          # Vertex position (XYZ - 3 components per vertex)
+    texcoords::Ptr{Cfloat}         # Vertex texture coordinates (UV - 2 components per vertex)
+    normals::Ptr{Cfloat}           # Vertex normal (XYZ - 3 components per vertex)
+    colors::Ptr{Cuchar}            # Vertex colors (RGBA - 4 components per vertex)
+    indices::Ptr{Cuint}            # Vertex indices (desktop GL: unsigned int; GL ES2 uses unsigned short instead)
+
+    vaoId::Cuint                   # OpenGL Vertex Array Object id
+    vboId::NTuple{5, Cuint}        # OpenGL Vertex Buffer Objects id (5 types of vertex data)
+end
+
+struct RayrlDrawCall
+    mode::Cint                     # Drawing mode: LINES, TRIANGLES, QUADS
+    vertexCount::Cint              # Number of vertex of the draw
+    vertexAlignment::Cint          # Number of vertex required for index alignment (LINES, TRIANGLES)
+    textureId::Cuint               # Texture id to be used on the draw
+end
+
+struct RayrlRenderBatch
+    bufferCount::Cint                    # Number of vertex buffers (multi-buffering support)
+    currentBuffer::Cint                  # Current buffer tracking in case of multi-buffering
+    vertexBuffer::Ptr{RayrlVertexBuffer}  # Dynamic buffer(s) for vertex data
+
+    draws::Ptr{RayrlDrawCall}      # Draw calls array, depends on textureId
+    drawCounter::Cint              # Draw calls counter
+    currentDepth::Cfloat           # Current depth value for next draw
+end
