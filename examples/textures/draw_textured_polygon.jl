@@ -49,10 +49,13 @@ function main()
         Raylib.BeginDrawing()
         Raylib.ClearBackground(Raylib.RAYWHITE)
         Raylib.DrawText("textured polygon", 20, 20, 20, Raylib.DARKGRAY)
-        Raylib.DrawTexturePoly(
-            texture, rayvector(Raylib.GetScreenWidth()/2, Raylib.GetScreenHeight()/2),
-            pointer(positions), pointer(texcoords), MAX_POINTS, Raylib.WHITE
-        )
+        # DrawTexturePoly was removed in raylib 6.0 with no direct replacement in raylib.h;
+        # reimplementing this now requires immediate-mode rlgl calls (rlBegin(RL_TRIANGLES)/
+        # rlTexCoord2f/rlVertex2f/rlEnd), which this port doesn't wrap yet.
+        # Raylib.DrawTexturePoly(
+        #     texture, rayvector(Raylib.GetScreenWidth()/2, Raylib.GetScreenHeight()/2),
+        #     pointer(positions), pointer(texcoords), MAX_POINTS, Raylib.WHITE
+        # )
         Raylib.EndDrawing()
     end
 

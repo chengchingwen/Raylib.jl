@@ -12,6 +12,9 @@ makedocs(;
         prettyurls=get(ENV, "CI", "false") == "true",
         canonical="https://chengchingwen.github.io/Raylib.jl",
         assets=String[],
+        # raylib 6.0 has ~600 functions (up from ~487 in 4.0), pushing the @autodocs
+        # page well past Documenter's default 200KiB hard cap.
+        size_threshold_ignore=["bindings.md"],
     ),
     pages=[
         "Home" => "index.md",

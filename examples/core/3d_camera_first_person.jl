@@ -39,11 +39,10 @@ function main()
         )
     end
 
-    Raylib.SetCameraMode(camera, Int(Raylib.CAMERA_FIRST_PERSON))
     Raylib.SetTargetFPS(60)
 
     while !Raylib.WindowShouldClose()
-        Raylib.UpdateCamera!(camera)
+        Raylib.UpdateCamera!(camera, Raylib.CAMERA_FIRST_PERSON)
 
         Raylib.BeginDrawing()
         Raylib.ClearBackground(RAYWHITE)

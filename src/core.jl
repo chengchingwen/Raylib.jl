@@ -1,23 +1,23 @@
 """
-    UpdateCamera(camera::RayCamera3D)
+    UpdateCamera(camera::RayCamera3D, mode)
 
-Return new camera with updated parameter.
+Return new camera with updated parameter for selected `mode` (a `CameraMode` value).
 """
-function Binding.UpdateCamera(camera::RayCamera3D)
+function Binding.UpdateCamera(camera::RayCamera3D, mode)
     new_camera_ref = Ref(camera)
-    UpdateCamera(new_camera_ref)
+    UpdateCamera(new_camera_ref, Cint(mode))
 
     return new_camera_ref[]
 end
 
 """
-    UpdateCamera!(camera::RayCamera3D)
+    UpdateCamera!(camera::RayCamera3D, mode)
 
-Update camera position for selected mode
+Update camera position for selected `mode` (a `CameraMode` value).
 """
-function UpdateCamera!(camera::RayCamera3D)
+function UpdateCamera!(camera::RayCamera3D, mode)
     camera_ptr = convert(Ptr{RayCamera3D}, pointer_from_objref(camera))
-    UpdateCamera(camera_ptr)
+    UpdateCamera(camera_ptr, Cint(mode))
     return camera
 end
 
@@ -26,11 +26,12 @@ end
 
 Return a list of dropped file paths.
 """
-function Binding.GetDroppedFiles()
-    count = Ref{Cint}(0)
-    fptrs = GetDroppedFiles(count)
-    fcstr = Base.unsafe_wrap(Vector{Cstring}, fptrs, count[])
-    return map(Base.unsafe_string, fcstr)
+function GetDroppedFiles()
+    files = LoadDroppedFiles()
+    fcstr = Base.unsafe_wrap(Vector{Cstring}, files.paths, files.count)
+    paths = map(Base.unsafe_string, fcstr)
+    UnloadDroppedFiles(files)
+    return paths
 end
 
 """
@@ -42,7 +43,7 @@ struct RayFileData
     data::Vector{UInt8}
 
     function RayFileData(filename::AbstractString)
-        bytes = Ref{Cuint}(0)
+        bytes = Ref{Cint}(0)
         dptr = LoadFileData(filename, bytes)
         fdata = Base.unsafe_wrap(Vector{UInt8}, dptr, bytes[])
         finalizer(fdata) do x

@@ -72,11 +72,10 @@ function main()
         )
     end
 
-    @ccall libraylib.SetCameraMode(camera[]::RayCamera3D, 3::Cint)::Cvoid
     @ccall libraylib.SetTargetFPS(60::Cint)::Cvoid
 
     while iszero(@ccall libraylib.WindowShouldClose()::Cint)
-        @ccall libraylib.UpdateCamera(camera::Ref{RayCamera3D})::Cvoid
+        @ccall libraylib.UpdateCamera(camera::Ref{RayCamera3D}, 3::Cint)::Cvoid
 
         @ccall libraylib.BeginDrawing()::Cvoid
         @ccall libraylib.ClearBackground(RAYWHITE::RayColor)::Cvoid

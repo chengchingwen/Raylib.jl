@@ -4,7 +4,8 @@ const GLSL_VERSION = 330
 
 function build_font(filedata, baseSize, glyphCount, fonttype, padding, packmeth)
     null = convert(Ptr{Cint}, C_NULL)
-    glyphs_ptr = Raylib.LoadFontData(pointer(filedata), length(filedata), 16, null, glyphCount, Int(fonttype))
+    outGlyphCount = Ref{Cint}(0)  # raylib 6.0 added this trailing output param
+    glyphs_ptr = Raylib.LoadFontData(pointer(filedata), length(filedata), 16, null, glyphCount, Int(fonttype), outGlyphCount)
     recs = Ref{Ptr{Raylib.RayRectangle}}()
     atlas = Raylib.GenImageFontAtlas(glyphs_ptr, recs, 95, 16, padding, packmeth)
     recs_ptr = recs[]

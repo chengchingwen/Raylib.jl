@@ -71,11 +71,14 @@ struct RayMesh
     colors::Ptr{Cuchar}          # Vertex colors (RGBA - 4 components per vertex) (shader-location = 3)
     indices::Ptr{Cuchar}         # Vertex indices (in case vertex data comes indexed)
 
-    # Animation vertex data
+    # Skin data for animation
+    boneCount::Cint              # Number of bones (MAX: 256 bones)
+    boneIndices::Ptr{Cuchar}     # Vertex bone indices, up to 4 bones influence by vertex (skinning)
+    boneWeights::Ptr{Cfloat}     # Vertex bone weight, up to 4 bones influence by vertex (skinning)
+
+    # Runtime animation vertex data (CPU skinning)
     animVertices::Ptr{Cfloat}    # Animated vertex positions (after bones transformations)
     animNormals::Ptr{Cfloat}     # Animated normals (after bones transformations)
-    boneIds::Ptr{Cuchar}         # Vertex bone ids, max 255 bone ids, up to 4 bones influence by vertex (skinning)
-    boneWeights::Ptr{Cfloat}     # Vertex bone weight, up to 4 bones influence by vertex (skinning)
 
     # OpenGL identifiers
     vaoId::Cuint                 # OpenGL Vertex Array Object id
@@ -105,9 +108,18 @@ struct RayTransform
     scale::RayVector3           # Scale
 end
 
+# ModelAnimPose, an array of Transform[]
+const RayModelAnimPose = Ptr{RayTransform}
+
 struct RayBoneInfo
     name::NTuple{32, Cchar}          # Bone name
     parent::Cint                     # Bone parent
+end
+
+struct RayModelSkeleton
+    boneCount::Cint                   # Number of bones
+    bones::Ptr{RayBoneInfo}           # Bones information (skeleton)
+    bindPose::RayModelAnimPose         # Bones base transformation (Transform[])
 end
 
 struct RayModel
@@ -120,17 +132,19 @@ struct RayModel
     meshMaterial::Ptr{Cint}           # Mesh material number
 
     # Animation data
-    boneCount::Cint                   # Number of bones
-    bones::Ptr{RayBoneInfo}           # Bones information (skeleton)
-    bindPose::Ptr{RayTransform}       # Bones base transformation (pose)
+    skeleton::RayModelSkeleton         # Skeleton for animation
+
+    # Runtime animation data (CPU/GPU skinning)
+    currentPose::RayModelAnimPose      # Current animation pose (Transform[])
+    boneMatrices::Ptr{RayMatrix}       # Bones animated transformation matrices
 end
 
 struct RayModelAnimation
-    boneCount::Cint                # Number of bones
-    frameCount::Cint               # Number of animation frames
-    bones::Ptr{RayBoneInfo}        # Bones information (skeleton)
-    # Transform **framePoses        # Poses array by frame
-    framePoses::Ptr{Ptr{RayTransform}}        # Poses array by frame
+    name::NTuple{32, Cchar}                    # Animation name
+
+    boneCount::Cint                            # Number of bones (per pose)
+    keyframeCount::Cint                        # Number of animation key frames
+    keyframePoses::Ptr{RayModelAnimPose}        # Animation sequence keyframe poses [keyframe][pose]
 end
 
 struct Ray
@@ -161,6 +175,8 @@ end
 struct RayAudioStream
     # rAudioBuffer *buffer;       // Pointer to internal data used by the audio system
     buffer::Ptr{Cvoid}
+    # rAudioProcessor *processor; // Pointer to internal data processor, useful for audio effects
+    processor::Ptr{Cvoid}
 
     sampleRate::Cuint    # Frequency (samples per second)
     sampleSize::Cuint    # Bit depth (bits per sample): 8, 16, 32 (24 not supported)
@@ -186,7 +202,6 @@ struct RayVrDeviceInfo
     vResolution::Cint                        # Vertical resolution in pixels
     hScreenSize::Cfloat                      # Horizontal size in meters
     vScreenSize::Cfloat                      # Vertical size in meters
-    vScreenCenter::Cfloat                    # Screen center in meters
     eyeToScreenDistance::Cfloat              # Distance between eye and display in meters
     lensSeparationDistance::Cfloat           # Lens separation distance in meters
     interpupillaryDistance::Cfloat           # IPD (distance between pupils) in meters
@@ -205,60 +220,55 @@ struct RayVrStereoConfig
     scaleIn::NTuple{2, Cfloat}                 # VR distortion scale in
 end
 
+struct RayFilePathList
+    count::Cuint                 # Filepaths entries count
+    paths::Ptr{Cstring}          # Filepaths entries
+end
+
+struct RayAutomationEvent
+    frame::Cuint                 # Event frame
+    type::Cuint                  # Event type (AutomationEventType)
+    params::NTuple{4, Cint}      # Event parameters (if required)
+end
+
+struct RayAutomationEventList
+    capacity::Cuint                       # Events max entries (MAX_AUTOMATION_EVENTS)
+    count::Cuint                          # Events entries count
+    events::Ptr{RayAutomationEvent}       # Events entries
+end
+
 struct RayGuiStyleProp
     controlId::Cushort
     propertyId::Cushort
     propertyValue::Cint
 end
 
-const PHYSAC_MAX_VERTICES = 24
+struct RayrlVertexBuffer
+    elementCount::Cint             # Number of elements in the buffer (QUADS)
 
-struct RayPhysicsVertexData
-    vertexCount::Cuint                                 # Vertex count (positions and normals)
-    positions::NTuple{PHYSAC_MAX_VERTICES, RayVector2} # Vertex positions vectors
-    normals::NTuple{PHYSAC_MAX_VERTICES, RayVector2}   # Vertex normals vectors
+    vertices::Ptr{Cfloat}          # Vertex position (XYZ - 3 components per vertex)
+    texcoords::Ptr{Cfloat}         # Vertex texture coordinates (UV - 2 components per vertex)
+    normals::Ptr{Cfloat}           # Vertex normal (XYZ - 3 components per vertex)
+    colors::Ptr{Cuchar}            # Vertex colors (RGBA - 4 components per vertex)
+    indices::Ptr{Cuint}            # Vertex indices (desktop GL: unsigned int; GL ES2 uses unsigned short instead)
+
+    vaoId::Cuint                   # OpenGL Vertex Array Object id
+    vboId::NTuple{5, Cuint}        # OpenGL Vertex Buffer Objects id (5 types of vertex data)
 end
 
-struct RayPhysicsShape
-    type::PhysicsShapeType                      # Shape type (circle or polygon)
-    # body::Ptr{RayPhysicsBodyData}
-    body::Ptr{Cvoid}                            # Shape physics body data pointer
-    vertexData::RayPhysicsVertexData            # Shape vertices data (used for polygon shapes)
-    radius::Cfloat                              # Shape radius (used for circle shapes)
-    transform::RayMatrix2x2                     # Vertices transform matrix 2x2
+struct RayrlDrawCall
+    mode::Cint                     # Drawing mode: LINES, TRIANGLES, QUADS
+    vertexCount::Cint              # Number of vertex of the draw
+    vertexAlignment::Cint          # Number of vertex required for index alignment (LINES, TRIANGLES)
+    textureId::Cuint               # Texture id to be used on the draw
 end
 
-struct RayPhysicsBodyData
-    id::Cuint                            # Unique identifier
-    enabled::Bool                        # Enabled dynamics state (collisions are calculated anyway)
-    position::RayVector2                 # Physics body shape pivot
-    velocity::RayVector2                 # Current linear velocity applied to position
-    force::RayVector2                    # Current linear force (reset to 0 every step)
-    angularVelocity::Cfloat              # Current angular velocity applied to orient
-    torque::Cfloat                       # Current angular force (reset to 0 every step)
-    orient::Cfloat                       # Rotation in radians
-    inertia::Cfloat                      # Moment of inertia
-    inverseInertia::Cfloat               # Inverse value of inertia
-    mass::Cfloat                         # Physics body mass
-    inverseMass::Cfloat                  # Inverse value of mass
-    staticFriction::Cfloat               # Friction when the body has not movement (0 to 1)
-    dynamicFriction::Cfloat              # Friction when the body has movement (0 to 1)
-    restitution::Cfloat                  # Restitution coefficient of the body (0 to 1)
-    useGravity::Bool                     # Apply gravity force to dynamics
-    isGrounded::Bool                     # Physics grounded on other body state
-    freezeOrient::Bool                   # Physics rotation constraint
-    shape::RayPhysicsShape               # Physics body shape information (type, radius, vertices, transform)
-end
+struct RayrlRenderBatch
+    bufferCount::Cint                    # Number of vertex buffers (multi-buffering support)
+    currentBuffer::Cint                  # Current buffer tracking in case of multi-buffering
+    vertexBuffer::Ptr{RayrlVertexBuffer}  # Dynamic buffer(s) for vertex data
 
-struct RayPhysicsManifoldData
-    id::Cuint                            # Unique identifier
-    bodyA::Ptr{RayPhysicsBodyData}       # Manifold first physics body reference
-    bodyB::Ptr{RayPhysicsBodyData}       # Manifold second physics body reference
-    penetration::Cfloat                  # Depth of penetration from collision
-    normal::RayVector2                   # Normal direction vector from 'a' to 'b'
-    contacts::NTuple{2, RayVector2}      # Points of contact during collision
-    contactsCount::Cuint                 # Current collision number of contacts
-    restitution::Cfloat                  # Mixed restitution during collision
-    dynamicFriction::Cfloat              # Mixed dynamic friction during collision
-    staticFriction::Cfloat               # Mixed static friction during collision
+    draws::Ptr{RayrlDrawCall}      # Draw calls array, depends on textureId
+    drawCounter::Cint              # Draw calls counter
+    currentDepth::Cfloat           # Current depth value for next draw
 end
